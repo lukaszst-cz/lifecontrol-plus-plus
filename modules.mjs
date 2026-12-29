@@ -11,12 +11,12 @@ export const modules = [
   ['car','Auto Guardian','manual','Samochody i terminy'],
   ['home','Home Guardian','manual','Dom i rachunki'],
   ['job','Job Hunter','mail,manual','Oferty pracy'],
-  ['security','Digital Security','domos,webcontrol,health','Stan monitorowanych usług'],
+  ['security','Digital Security','domos,webcontrol,health,aktywnik','Stan monitorowanych usług'],
   ['backup','Backup Guardian','drive,manual','Metadane kopii zapasowych'],
-  ['cloud','Cloud Hunter','manual,health','Monitoring endpointów i rejestr zasobów'],
-  ['business','Business Intelligence','github,webcontrol','Stan projektów'],
+  ['cloud','Cloud Hunter','manual,health,oci','Monitoring endpointów i dostępności OCI'],
+  ['business','Business Intelligence','github,webcontrol,domos,aktywnik','Stan projektów'],
   ['medicine','Medicine Assistant','manual','Apteczka i terminy'],
-  ['parcel','Parcel Tracker','mail,manual','Przesyłki i powiadomienia'],
+  ['parcel','Parcel Tracker','mail,manual,parcels','Przesyłki i powiadomienia'],
   ['memory','Personal Memory','mail,drive,notion,calendar,manual,prices,health,github','Wyszukiwanie w pamięci'],
   ['tasks','Task Controller','manual','Zadania i terminy']
 ].map(([id,name,sources,description])=>({id,name,sources:sources.split(','),description}));

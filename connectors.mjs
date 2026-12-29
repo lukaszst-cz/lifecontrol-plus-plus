@@ -13,15 +13,28 @@ async function google(env,fetcher){
   if(!result.access_token)throw Error('Brak tokenu Google');
   return {Authorization:'Bearer '+result.access_token};
 }
-export const sources=['domos','webcontrol','mail','drive','calendar','notion','github','prices','health'];
+export const sources=['domos','webcontrol','mail','drive','calendar','notion','github','prices','health','aktywnik','parcels','oci'];
 export async function collect(source,env,fetcher=fetch){
   let list=[];
   if(source==='prices'||source==='health')return collectMonitors(source,env,fetcher);
-  if(source==='domos'){
-    if(!env.DOMOS)return null;
-    const r=await json(env.DOMOS.fetch.bind(env.DOMOS),'https://domos.internal/healthz');
-    if(!r.ok)throw Error('Nieprawidłowa odpowiedź DomOS++');
-    return [record(source,'health','DomOS++ działa','Wersja '+cut(r.version))];
+  if(source==='domos'||source==='aktywnik'){
+    const binding=source==='domos'?env.DOMOS:env.AKTYWNIK, name=source==='domos'?'DomOS++':'Aktywnik++';
+    if(!binding)return null;
+    const r=await json(binding.fetch.bind(binding),'https://'+source+'.internal/healthz');
+    if(!r.ok)throw Error('Nieprawidłowa odpowiedź aplikacji');
+    const records=[record(source,'health',name+' działa','Wersja '+cut(r.version))];
+    const token=source==='domos'?env.DOMOS_SUMMARY_TOKEN:env.AKTYWNIK_SUMMARY_TOKEN;
+    if(token){
+      const summary=await json(binding.fetch.bind(binding),'https://'+source+'.internal/api/lifecontrol/summary',{headers:{Authorization:'Bearer '+token}});
+      if(!Array.isArray(summary.records))throw Error('Nieprawidłowy format podsumowania');
+      const allowed=['kitchen','medicine','car','home','finance','school','planner','tasks'];
+      for(const row of summary.records.slice(0,20)){
+        if(!row||typeof row.id!=='string'||!row.title||!allowed.includes(row.category))continue;
+        const due=row.due&&Number.isFinite(Date.parse(row.due))?new Date(row.due).toISOString():null;
+        records.push({...record(source,'summary:'+cut(row.id,120),row.title,row.detail,due),category:row.category,done:row.done===true});
+      }
+    }
+    return records;
   }
   if(source==='webcontrol'){
     if(!env.WEBCONTROL||!env.WEBCONTROL_API_TOKEN)return null;

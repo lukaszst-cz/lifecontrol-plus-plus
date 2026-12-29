@@ -52,6 +52,8 @@ export function alerts(records,statuses,now=Date.now()){
   }
   for(const r of records.filter(r=>r.source==='prices'&&r.targetHit===true))items.push({id:'price:'+r.id+':'+r.amount,level:'info',title:r.title,detail:'Cena osiągnęła ustawiony próg.'});
   for(const r of records.filter(r=>['health','prices'].includes(r.source)&&r.healthy===false))items.push({id:'monitor:'+r.id+':'+(r.observedAt||''),level:'warning',title:r.title,detail:'Monitorowany endpoint nie odpowiada poprawnie.'});
+  for(const r of records.filter(r=>r.source==='parcels'&&r.parcelStatus==='ready_to_pickup'))items.push({id:'parcel:'+r.id,level:'info',title:r.title,detail:'Przesyłka gotowa do odbioru.'});
+  for(const r of records.filter(r=>r.source==='oci'&&r.available))items.push({id:'oci:'+r.id,level:'info',title:r.title,detail:'OCI zgłasza dostępną pojemność. Sprawdź aktualność i uprawnienia w Oracle.'});
   return items.sort((a,b)=>({critical:0,warning:1,info:2}[a.level]-{critical:0,warning:1,info:2}[b.level])).slice(0,100);
 }
 const canonical=r=>JSON.stringify([r.category,r.title.trim().toLowerCase(),r.due||null,r.amount??null,r.detail||'',r.priority||'normal',r.repeat||'none']);

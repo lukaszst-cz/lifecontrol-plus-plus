@@ -4,7 +4,19 @@ Prywatne centrum zarządzania codziennością, które stawiasz samodzielnie na C
 
 [Strona projektu](https://lukaszst-cz.github.io/lifecontrol-plus-plus/) · [Instalacja](#instalacja) · [MIT](LICENSE)
 
-LifeControl++ 0.2.0 zawiera 20 modułów, 9 źródeł odczytu, prywatny panel, harmonogram, historię, alerty i raporty. Publiczny jest kod, nie dane osobiste.
+LifeControl++ 0.3.0 zawiera 20 modułów, 12 źródeł odczytu, prywatny panel, harmonogram, historię, alerty, raporty i konfigurowalne automatyzacje. Publiczny jest kod, nie dane osobiste.
+
+## Nowości w 0.3.0
+
+- Reguły warunek → działanie, lokalne zadania i powiadomienia Telegram, Brevo oraz push przez ntfy.
+- InPost ShipX i DHL: obserwowanie numerów przesyłek i alert o gotowości do odbioru.
+- Oracle Cloud: podpisane raporty pojemności wybranych typów VM, bez rezerwowania lub tworzenia zasobów.
+- Szyfrowane kopie na Drive i w Notion, z lokalnym skryptem odszyfrowania.
+- Opcjonalna automatyczna analiza plain text Gmail i Google Docs zgodnie z konfigurowalnymi słowami kluczowymi.
+- Service binding Aktywnik++ oraz opcjonalny protokół podsumowań DomOS++ i Aktywnik++.
+- Liczniki lokalne oraz opcjonalna analityka konta Cloudflare.
+
+**[Pełna instrukcja połączeń, limitów i automatyzacji](CONFIGURATION.md).** Funkcje zewnętrzne wymagają własnej konfiguracji. Nie wysyłają dowolnych pism, nie dokonują zakupów i nie uruchamiają instancji OCI.
 
 ## Możliwości
 
@@ -24,10 +36,10 @@ LifeControl++ 0.2.0 zawiera 20 modułów, 9 źródeł odczytu, prywatny panel, h
 | Job Hunter | Wyszukiwanie ofert w metadanych poczty i wpisy |
 | Digital Security | Opcjonalne sprawdzanie odpowiedzi DomOS++ i WebControl |
 | Backup Guardian | Wykrywanie metadanych kopii, bez weryfikacji kompletności |
-| Cloud Hunter | Ręczny rejestr zasobów i monitoring dostępności endpointów HTTPS |
+| Cloud Hunter | Ręczny rejestr zasobów, monitoring HTTPS i raporty pojemności OCI |
 | Business Intelligence | Lista repozytoriów GitHub i opcjonalny status WebControl |
 | Medicine Assistant | Ręczny rejestr apteczki i terminów |
-| Parcel Tracker | Metadane wiadomości o dostawach i wpisy |
+| Parcel Tracker | Metadane wiadomości o dostawach, wpisy, statusy InPost i DHL |
 | Personal Memory | Wyszukiwarka zgromadzonych metadanych |
 | Task Controller | Zadania, priorytety, cykle, edycja, zamykanie i przywracanie wpisów |
 
@@ -74,13 +86,13 @@ Service bindings są opcjonalne i domyślnie wyłączone, aby każdy mógł wdro
 
 ## Jak działa
 
-1. Cron uruchamia Workera co godzinę i rotuje dziewięć źródeł (każde średnio raz na dziewięć godzin).
+1. Cron uruchamia Workera co godzinę i rotuje dwanaście źródeł. Po włączeniu OCI sprawdza je dodatkowo co godzinę, InPost co dwie godziny; ręczny odczyt jest dostępny w panelu.
 2. Konektor czyta ograniczoną liczbę rekordów przez API usługi.
 3. Durable Object przechowuje ostatni udany zestaw, ograniczoną historię synchronizacji, archiwum i raporty dzienne.
 4. Reguły tekstowe przypisują rekordy do widoków tematycznych.
 5. Operator może ręcznie synchronizować źródła, wyszukiwać wpisy, dodawać zadania oraz kończyć je.
 
-Gmail: 8 najnowszych wiadomości z ostatnich 14 dni. Drive, Notion i GitHub: do 50 obiektów; Calendar: do 50 nadchodzących wydarzeń do 14 dni. Nie ma pobierania załączników ani treści poczty. Nieudana synchronizacja nie usuwa ostatniego poprawnego zestawu. Moduły oparte na wpisach ręcznych nie uruchamiają własnych crawlerów.
+Gmail: 8 najnowszych wiadomości z ostatnich 14 dni. Drive, Notion i GitHub: do 50 obiektów; Calendar: do 50 nadchodzących wydarzeń do 14 dni. Domyślna synchronizacja nie pobiera załączników ani treści poczty; oddzielna opcjonalna automatyczna analiza czyta wybrane fragmenty plain text. Nieudana synchronizacja nie usuwa ostatniego poprawnego zestawu. Moduły oparte na wpisach ręcznych nie uruchamiają własnych crawlerów.
 
 ### OAuth Google z panelu
 
@@ -98,7 +110,7 @@ W PRICE_FEEDS_JSON użyj API, które faktycznie zwraca `{"price":189.99,"currenc
 
 ### Opcjonalne Workers AI
 
-Domyślnie wyłączone. Aby włączyć, dodaj do wrangler.jsonc `"ai":{"binding":"AI"}`, ustaw AI_ENABLED=1 i opcjonalnie OCR_ENABLED=1 oraz AI_MODEL. Domyślny tekstowy model to `@cf/zai-org/glm-4.7-flash`; obrazowy `@cf/meta/llama-3.2-11b-vision-instruct` może wymagać wcześniejszej akceptacji warunków licencji Meta w Cloudflare. Sprawdź dostępność modeli i aktualne limity. Maksymalnie 5 prób łącznie na dobę UTC, po wyraźnej zgodzie operatora; tekst do 6000 znaków, obraz PNG/JPEG do 1 MB. Bez automatycznego przetwarzania poczty, zapisywania wyników i wykonywania działań. Zobacz [Workers AI](https://developers.cloudflare.com/workers-ai/).
+Domyślnie wyłączone. Aby włączyć, dodaj do wrangler.jsonc `"ai":{"binding":"AI"}`, ustaw AI_ENABLED=1 i opcjonalnie OCR_ENABLED=1 oraz AI_MODEL. Domyślny tekstowy model to `@cf/zai-org/glm-4.7-flash`; obrazowy `@cf/meta/llama-3.2-11b-vision-instruct` może wymagać wcześniejszej akceptacji warunków licencji Meta w Cloudflare. Sprawdź dostępność modeli i aktualne limity. Maksymalnie 5 prób łącznie na dobę UTC, po wyraźnej zgodzie operatora; tekst do 6000 znaków, obraz PNG/JPEG do 1 MB. Ręczna analiza nie zapisuje wyników. Automatyczna analiza wymaga oddzielnej konfiguracji i zapisuje wyniki do ręcznej weryfikacji. Zobacz [Workers AI](https://developers.cloudflare.com/workers-ai/).
 
 ## Limity i koszty
 
@@ -106,10 +118,10 @@ Przy jednym operatorze i 24 wywołaniach harmonogramu na dobę projekt jest zapr
 
 ## Bezpieczeństwo i dalszy rozwój
 
-Jeden właściciel, klucz Bearer, brak możliwości wysyłania wiadomości, płatności i zmian w zewnętrznych systemach. Przed przechowywaniem danych wrażliwych skonfiguruj Cloudflare Access, retencję i kopie zapasowe. Zobacz [SECURITY.md](SECURITY.md).
+Jeden właściciel, klucz Bearer, brak możliwości wysyłania dowolnych pism, płatności i modyfikowania źródeł. Opcjonalne powiadomienia do właściciela i zaszyfrowane kopie są jedynymi zewnętrznymi zapisami. Przed przechowywaniem danych wrażliwych skonfiguruj Cloudflare Access, retencję i kopie zapasowe. Zobacz [SECURITY.md](SECURITY.md).
 
-Na dalszym etapie: powiadomienia zewnętrzne, pełne kopie zasobów, bezpośrednia integracja OCI i przewoźników, automatyczny odczyt dokumentów oraz tryb wieloużytkownikowy. Obecne alerty są widoczne w panelu. OAuth i AI wymagają własnej konfiguracji oraz testu z rzeczywistym kontem przed produkcją.
+Na dalszym etapie: dodatkowi przewoźnicy, natywne przeglądarkowe Web Push, automatyczny odczyt załączników i pełny automatyczny restore, tryb wieloużytkownikowy. Obecna wersja wymaga własnej konfiguracji i testów z rzeczywistymi kontami przed produkcją.
 
 ## English
 
-LifeControl++ is a self-hosted personal dashboard for Cloudflare Workers. Version 0.2 adds recurring tasks, alerts, daily reports, history, archive, manual JSON/CSV export and JSON import, configurable price and HTTPS monitors, Google OAuth, and opt-in Workers AI text/image analysis. It has twenty categorized views and nine sources. No email sending or automatic external actions. Clone, run `npm test`, deploy with Wrangler, and set your own strong `ADMIN_TOKEN`. Use dedicated read-only OAuth credentials and never commit secrets. MIT license.
+LifeControl++ is a self-hosted personal dashboard for Cloudflare Workers. Version 0.3 adds owner-only notifications, rule-based local tasks, InPost tracking, OCI capacity reports, encrypted backups, opt-in content summaries, app service bindings and usage metrics. It has twenty categorized views and twelve read sources. External effects require separate configuration; no unsolicited messages or OCI provisioning. See [CONFIGURATION.md](CONFIGURATION.md) before deployment. MIT license.

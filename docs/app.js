@@ -11,12 +11,12 @@ const modules=[
 ['Auto Guardian','manual','Rejestruje przeglądy, ubezpieczenia i obowiązki związane z samochodem.','Wpisy ręczne'],
 ['Home Guardian','manual','Przechowuje domowe zadania, rachunki i przypomnienia w panelu.','Wpisy ręczne'],
 ['Job Hunter','integration','Wykrywa metadane wiadomości z ofertami pracy i pozwala dodawać własne wpisy.','Gmail'],
-['Digital Security','integration','Sprawdza odpowiedź kompatybilnych usług, bez audytu bezpieczeństwa.','DomOS++ · WebControl'],
-['Backup Guardian','integration','Wykrywa pliki lub wpisy związane z kopiami; nie testuje ich kompletności.','Drive'],
-['Cloud Hunter','integration','Monitoruje odpowiedzi publicznych endpointów HTTPS i przechowuje rejestr zasobów.','HTTPS · wpisy ręczne'],
+['Digital Security','integration','Sprawdza odpowiedź kompatybilnych usług DomOS++, Aktywnik++ i WebControl, bez audytu bezpieczeństwa.','DomOS++ · WebControl'],
+['Backup Guardian','integration','Wykrywa metadane kopii; opcjonalne szyfrowane kopie własnego magazynu w Drive i Notion.','Drive'],
+['Cloud Hunter','integration','Monitoruje odpowiedzi HTTPS i raporty pojemności Oracle bez rezerwowania zasobów.','HTTPS · OCI · wpisy ręczne'],
 ['Business Intelligence','integration','Wyświetla metadane repozytoriów i opcjonalny status WebControl.','GitHub'],
 ['Medicine Assistant','manual','Ręczny rejestr apteczki oraz dat, bez porad medycznych.','Wpisy ręczne'],
-['Parcel Tracker','integration','Wykrywa wiadomości o przesyłkach, bez śledzenia API przewoźników.','Gmail'],
+['Parcel Tracker','integration','Wykrywa wiadomości o przesyłkach i śledzi InPost i DHL po dodaniu numeru.','Gmail · InPost · DHL'],
 ['Personal Memory','integration','Wyszukiwanie tytułów i zapisanych metadanych w jednym miejscu.','Gmail · Drive · Notion · Calendar'],
 ['Task Controller','manual','Tworzy, edytuje, zamyka i przywraca zadania z priorytetami i cyklami.','Wpisy ręczne']
 ];
