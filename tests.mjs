@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker,{LifeStore,authorized} from './worker.mjs';
+import {modules,selectRecords,classify,validateManual} from './modules.mjs';
+import {collect} from './connectors.mjs';
+import {client} from './ui.mjs';
+const token='a'.repeat(48);
+const storage=()=>{const map=new Map();return {async get(k){return map.get(k)},async put(k,v){map.set(k,v)},async list({prefix,limit=Infinity}){return new Map([...map].filter(([k])=>k.startsWith(prefix)).slice(0,limit))}};};
+const env={ADMIN_TOKEN:token};
+const ctx={storage:storage()};
+const store=new LifeStore(ctx,env);
+env.STORE={idFromName:n=>n,get:()=>({fetch:r=>store.fetch(r)})};
+function call(path,body,auth=true){return worker.fetch(new Request('https://life.example'+path,{method:body===undefined?'GET':'POST',headers:auth?{Authorization:'Bearer '+token}:{},body:body===undefined?undefined:JSON.stringify(body)}),env);}
+test('20 różnych modułów',()=>{assert.equal(modules.length,20);assert.equal(new Set(modules.map(x=>x.id)).size,20)});
+test('brak dostępu bez klucza',async()=>{assert.equal((await call('/api/dashboard',undefined,false)).status,401);assert.equal(await authorized(new Request('https://x'),{}),false);});
+test('pulpit i zapis, zamknięcie oraz przywrócenie zadania',async()=>{
+  assert.equal((await call('/api/dashboard')).status,200);
+  const result=await call('/api/tasks',{category:'tasks',title:'Termin',due:'2026-12-31',amount:'12.50'});
+  assert.equal(result.status,201);const task=await result.json();assert.equal(task.amount,12.5);
+  assert.equal((await call('/api/complete',{id:task.id,done:true})).status,200);
+  let dash=await (await call('/api/dashboard')).json();assert.equal(dash.modules.find(m=>m.id==='tasks').count,0);
+  await call('/api/complete',{id:task.id,done:false});dash=await (await call('/api/dashboard')).json();assert.equal(dash.modules.find(m=>m.id==='tasks').count,1);
+});
+test('walidacja modułów, kwot, dat',()=>{assert.throws(()=>validateManual({category:'false',title:'X'}));assert.throws(()=>validateManual({category:'tasks',title:'X',amount:-1}));assert.throws(()=>validateManual({category:'tasks',title:'X',due:'bzdura'}));});
+test('klasyfikacja terminów i spraw urzędowych',()=>{assert.equal(classify({due:'2020-01-01'}),'Po terminie');assert.equal(selectRecords('legal',[{source:'mail',title:'PGE reklamacja'},{source:'mail',title:'Newsletter'}]).length,1);});
+test('niepodłączone źródło nie zgłasza sukcesu',async()=>{assert.equal(await collect('mail',{}),null);const r=await (await call('/api/sync',{source:'mail'})).json();assert.equal(r.status,'unconfigured');});
+test('integracja DomOS odczytuje healthz',async()=>{const records=await collect('domos',{DOMOS:{fetch:async()=>Response.json({ok:true,version:'54.5'})}});assert.equal(records[0].title,'DomOS++ działa');});
+test('integracja WebControl wymaga tokenu',async()=>{assert.equal(await collect('webcontrol',{WEBCONTROL:{fetch:()=>{throw Error('nie wolno')}}}),null);const r=await collect('webcontrol',{WEBCONTROL_API_TOKEN:'secret',WEBCONTROL:{fetch:async(url,init)=>{assert.equal(init.headers.Authorization,'Bearer secret');return Response.json({ok:true});}}});assert.equal(r.length,1);});
+test('Gmail pobiera metadane po wymianie tokenu',async()=>{let calls=0;const r=await collect('mail',{GOOGLE_CLIENT_ID:'id',GOOGLE_CLIENT_SECRET:'s',GOOGLE_REFRESH_TOKEN:'r'},async(url)=>{calls++;if(url.includes('oauth2'))return Response.json({access_token:'access'});if(url.includes('m1?'))return Response.json({payload:{headers:[{name:'Subject',value:'Reklamacja'}]}});return Response.json({messages:[{id:'m1'}]});});assert.equal(calls,3);assert.equal(r[0].title,'Reklamacja');});
+test('prywatny endpoint wewnętrzny niedostępny z Internetu',async()=>assert.equal((await call('/internal/sync',{source:'mail'})).status,404));
+test('publiczny panel zawiera CSP, klient poprawny składniowo',async()=>{assert.ok((await call('/')).headers.get('Content-Security-Policy').includes("frame-ancestors 'none'"));assert.doesNotThrow(()=>new Function(client));});

@@ -1,0 +1,11 @@
+{
+  "name": "lifecontrol",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-05-22",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {"bindings":[{"name":"STORE","class_name":"LifeStore"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["LifeStore"]}],
+  "triggers":{"crons":["15 * * * *"]},
+  "observability":{"enabled":true}
+}

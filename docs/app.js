@@ -1,0 +1,30 @@
+const modules=[
+['Mail Intelligence','integration','Odczytuje tematy i nadawców z Gmaila; przedstawia ostatnie wiadomości.','Gmail'],
+['Legal Monitor','integration','Filtruje wiadomości według słów związanych z reklamacjami i sprawami urzędowymi.','Gmail'],
+['Document Manager','integration','Gromadzi metadane plików i stron, umożliwia wyszukiwanie.','Google Drive · Notion'],
+['Smart Receipt','integration','Rozpoznaje nazwy faktur i paragonów. Nie odczytuje zawartości ani produktów.','Drive · Gmail'],
+['Finance Watch','manual','Rejestruje ręcznie dodane rachunki, kwoty i terminy.','Wpisy ręczne'],
+['Price Hunter','manual','Przechowuje obserwowane produkty i ceny, bez automatycznego pobierania ofert.','Wpisy ręczne'],
+['Life Planner','integration','Pokazuje nadchodzące wydarzenia kalendarza i własne wpisy.','Calendar'],
+['Smart Kitchen','manual','Rejestr zapasów kuchennych i ich terminów ważności.','Wpisy ręczne'],
+['School Assistant','integration','Filtruje szkolne wydarzenia i przechowuje zadania.','Calendar'],
+['Auto Guardian','manual','Rejestruje przeglądy, ubezpieczenia i obowiązki związane z samochodem.','Wpisy ręczne'],
+['Home Guardian','manual','Przechowuje domowe zadania, rachunki i przypomnienia w panelu.','Wpisy ręczne'],
+['Job Hunter','integration','Wykrywa metadane wiadomości z ofertami pracy i pozwala dodawać własne wpisy.','Gmail'],
+['Digital Security','integration','Sprawdza odpowiedź kompatybilnych usług, bez audytu bezpieczeństwa.','DomOS++ · WebControl'],
+['Backup Guardian','integration','Wykrywa pliki lub wpisy związane z kopiami; nie testuje ich kompletności.','Drive'],
+['Cloud Hunter','manual','Rejestruje próby pozyskania i stan zasobów chmurowych.','Wpisy ręczne'],
+['Business Intelligence','integration','Wyświetla metadane repozytoriów i opcjonalny status WebControl.','GitHub'],
+['Medicine Assistant','manual','Ręczny rejestr apteczki oraz dat, bez porad medycznych.','Wpisy ręczne'],
+['Parcel Tracker','integration','Wykrywa wiadomości o przesyłkach, bez śledzenia API przewoźników.','Gmail'],
+['Personal Memory','integration','Wyszukiwanie tytułów i zapisanych metadanych w jednym miejscu.','Gmail · Drive · Notion · Calendar'],
+['Task Controller','manual','Tworzy, zamyka i przywraca zadania z terminami.','Wpisy ręczne']
+];
+let filter='all';
+const search=document.querySelector('#search'),catalog=document.querySelector('#catalog'),results=document.querySelector('#results');
+function element(tag,value,cls){const node=document.createElement(tag);node.textContent=value;if(cls)node.className=cls;return node;}
+function render(){const q=search.value.trim().toLocaleLowerCase('pl');const rows=modules.filter(m=>(filter==='all'||filter===m[1])&&m.join(' ').toLocaleLowerCase('pl').includes(q));catalog.replaceChildren();for(const [name,type,description,source] of rows){const a=element('article','','module');a.append(element('span',type==='manual'?'Wpisy ręczne':'Integracja API','badge '+type),element('h3',name),element('p',description),element('small',source));catalog.append(a)}results.textContent=rows.length+' z '+modules.length+' modułów';if(!rows.length)catalog.append(element('p','Brak wyników. Zmień filtr lub wyszukiwany tekst.'));}
+search.addEventListener('input',render);
+document.querySelectorAll('.filter').forEach(button=>button.addEventListener('click',()=>{filter=button.dataset.filter;document.querySelectorAll('.filter').forEach(b=>{const on=b===button;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});render()}));
+document.querySelector('#copy').addEventListener('click',async()=>{const feedback=document.querySelector('#copy-status');try{await navigator.clipboard.writeText(document.querySelector('#commands').textContent);feedback.textContent='Skopiowano polecenia.'}catch{feedback.textContent='Zaznacz polecenia i skopiuj ręcznie.'}});
+render();
