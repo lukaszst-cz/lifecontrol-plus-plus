@@ -2,9 +2,9 @@ const modules=[
 ['Mail Intelligence','integration','Odczytuje tematy i nadawców z Gmaila; przedstawia ostatnie wiadomości.','Gmail'],
 ['Legal Monitor','integration','Filtruje wiadomości według słów związanych z reklamacjami i sprawami urzędowymi.','Gmail'],
 ['Document Manager','integration','Gromadzi metadane plików i stron, umożliwia wyszukiwanie.','Google Drive · Notion'],
-['Smart Receipt','integration','Rozpoznaje nazwy faktur i paragonów. Nie odczytuje zawartości ani produktów.','Drive · Gmail'],
+['Smart Receipt','integration','Rozpoznaje nazwy faktur i paragonów. Opcjonalnie odczytuje ręcznie przesłane obrazy przez AI.','Drive · Gmail'],
 ['Finance Watch','manual','Rejestruje ręcznie dodane rachunki, kwoty i terminy.','Wpisy ręczne'],
-['Price Hunter','manual','Przechowuje obserwowane produkty i ceny, bez automatycznego pobierania ofert.','Wpisy ręczne'],
+['Price Hunter','integration','Odczytuje ceny z własnego API JSON i zgłasza osiągnięcie progu.','API JSON · wpisy ręczne'],
 ['Life Planner','integration','Pokazuje nadchodzące wydarzenia kalendarza i własne wpisy.','Calendar'],
 ['Smart Kitchen','manual','Rejestr zapasów kuchennych i ich terminów ważności.','Wpisy ręczne'],
 ['School Assistant','integration','Filtruje szkolne wydarzenia i przechowuje zadania.','Calendar'],
@@ -13,12 +13,12 @@ const modules=[
 ['Job Hunter','integration','Wykrywa metadane wiadomości z ofertami pracy i pozwala dodawać własne wpisy.','Gmail'],
 ['Digital Security','integration','Sprawdza odpowiedź kompatybilnych usług, bez audytu bezpieczeństwa.','DomOS++ · WebControl'],
 ['Backup Guardian','integration','Wykrywa pliki lub wpisy związane z kopiami; nie testuje ich kompletności.','Drive'],
-['Cloud Hunter','manual','Rejestruje próby pozyskania i stan zasobów chmurowych.','Wpisy ręczne'],
+['Cloud Hunter','integration','Monitoruje odpowiedzi publicznych endpointów HTTPS i przechowuje rejestr zasobów.','HTTPS · wpisy ręczne'],
 ['Business Intelligence','integration','Wyświetla metadane repozytoriów i opcjonalny status WebControl.','GitHub'],
 ['Medicine Assistant','manual','Ręczny rejestr apteczki oraz dat, bez porad medycznych.','Wpisy ręczne'],
 ['Parcel Tracker','integration','Wykrywa wiadomości o przesyłkach, bez śledzenia API przewoźników.','Gmail'],
 ['Personal Memory','integration','Wyszukiwanie tytułów i zapisanych metadanych w jednym miejscu.','Gmail · Drive · Notion · Calendar'],
-['Task Controller','manual','Tworzy, zamyka i przywraca zadania z terminami.','Wpisy ręczne']
+['Task Controller','manual','Tworzy, edytuje, zamyka i przywraca zadania z priorytetami i cyklami.','Wpisy ręczne']
 ];
 let filter='all';
 const search=document.querySelector('#search'),catalog=document.querySelector('#catalog'),results=document.querySelector('#results');

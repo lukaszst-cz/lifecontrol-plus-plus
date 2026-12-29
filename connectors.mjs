@@ -1,3 +1,4 @@
+import {collectMonitors} from './monitors.mjs';
 const cut=(s,n=240)=>String(s||'').slice(0,n);
 const record=(source,id,title,detail='',due=null)=>({source,id:source+':'+id,title:cut(title),detail:cut(detail,500),due,category:null,done:false});
 async function request(fetcher,url,init={}){
@@ -12,9 +13,10 @@ async function google(env,fetcher){
   if(!result.access_token)throw Error('Brak tokenu Google');
   return {Authorization:'Bearer '+result.access_token};
 }
-export const sources=['domos','webcontrol','mail','drive','calendar','notion','github'];
+export const sources=['domos','webcontrol','mail','drive','calendar','notion','github','prices','health'];
 export async function collect(source,env,fetcher=fetch){
   let list=[];
+  if(source==='prices'||source==='health')return collectMonitors(source,env,fetcher);
   if(source==='domos'){
     if(!env.DOMOS)return null;
     const r=await json(env.DOMOS.fetch.bind(env.DOMOS),'https://domos.internal/healthz');
