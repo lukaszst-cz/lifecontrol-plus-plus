@@ -18,7 +18,19 @@ const modules=[
 ['Medicine Assistant','manual','Ręczny rejestr apteczki oraz dat, bez porad medycznych.','Wpisy ręczne'],
 ['Parcel Tracker','integration','Wykrywa wiadomości o przesyłkach i śledzi InPost i DHL po dodaniu numeru.','Gmail · InPost · DHL'],
 ['Personal Memory','integration','Wyszukiwanie tytułów i zapisanych metadanych w jednym miejscu.','Gmail · Drive · Notion · Calendar'],
-['Task Controller','manual','Tworzy, edytuje, zamyka i przywraca zadania z priorytetami i cyklami.','Wpisy ręczne']
+['Task Controller','manual','Tworzy, edytuje, zamyka i przywraca zadania z priorytetami i cyklami.','Wpisy ręczne'],
+["Life Advisor","manual","Porządkuje wymagające uwagi wpisy według terminów i priorytetów.","Wpisy ręczne"],
+["Subscription Guardian","manual","Rejestr opłat, częstotliwości rozliczeń i terminów wypowiedzeń.","Wpisy ręczne"],
+["Deadline Guardian","manual","Terminy spraw, urzędów, dokumentów i przypomnienia.","Wpisy ręczne"],
+["Family Manager","manual","Wspólny rejestr własnych rodzinnych spraw i terminów.","Wpisy ręczne"],
+["Decision Assistant","manual","Porównanie własnych opcji na podstawie zadanych ocen.","Wpisy ręczne"],
+["Life Journal","manual","Osobisty dziennik wydarzeń i notatek.","Wpisy ręczne"],
+["Goal Manager","manual","Cele, postęp i powiązane zadania.","Wpisy ręczne"],
+["Smart Archive","manual","Ręczny katalog dokumentów z tagami i powiązaniami.","Wpisy ręczne"],
+["Project Guardian","manual","Projekty, etapy, terminy i postęp.","Wpisy ręczne"],
+["Weekly Planner","manual","Przegląd kolejnych siedmiu dni, zaległych spraw i nakładu czasu.","Wpisy ręczne"],
+["Warranty Guardian","manual","Gwarancje, wyposażenie, sprzedawcy i terminy.","Wpisy ręczne"],
+["Habit Tracker","manual","Odnotowywanie nawyków i obliczanie serii wykonania.","Wpisy ręczne"]
 ];
 let filter='all';
 const search=document.querySelector('#search'),catalog=document.querySelector('#catalog'),results=document.querySelector('#results');

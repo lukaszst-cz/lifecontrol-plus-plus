@@ -47,6 +47,12 @@ export function alerts(records,statuses,now=Date.now()){
     const diff=Date.parse(r.due)-now;
     if(diff<=DAY*2)items.push({id:'due:'+r.id+':'+r.due,level:diff<0?'critical':'warning',title:r.title,detail:diff<0?'Termin minął.':'Termin w ciągu 48 godzin.',due:r.due});
   }
+  for(const r of records.filter(r=>!r.done&&r.source==='manual')){
+    for(const [key,name] of [['noticeDate','Wypowiedzenie'],['returnDate','Zwrot'],['warrantyDate','Gwarancja']]){
+      const date=r.fields?.[key],stamp=Date.parse(date+'T23:59:59Z');
+      if(Number.isFinite(stamp)&&stamp-now<=DAY*2)items.push({id:'local:'+r.id+':'+key+':'+date,level:stamp<now?'critical':'warning',title:name+': '+r.title,detail:'Zapisana data: '+date});
+    }
+  }
   for(const s of statuses){
     if(s.status==='error')items.push({id:'source:'+s.source,level:'warning',title:'Błąd połączenia: '+s.source,detail:s.message||'Sprawdź integrację.'});
   }
@@ -77,8 +83,8 @@ export function csv(records){
     if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;
     return '"'+s.replaceAll('"','""')+'"';
   };
-  const fields=['id','category','title','detail','due','amount','priority','repeat','done','source'];
-  return [fields.join(';'),...records.map(r=>fields.map(k=>cell(r[k])).join(';'))].join('\r\n');
+  const fields=['id','category','title','detail','due','amount','priority','repeat','done','source','tags','links','fields','habitDates'];
+  return [fields.join(';'),...records.map(r=>fields.map(k=>cell(typeof r[k]==='object'&&r[k]!==null?JSON.stringify(r[k]):r[k])).join(';'))].join('\r\n');
 }
 export function safeAIInput(input){
   if(input?.consent!==true)throw Error('Wymagana zgoda na przekazanie wpisanego tekstu do Workers AI.');

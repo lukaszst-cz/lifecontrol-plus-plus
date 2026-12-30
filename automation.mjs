@@ -5,9 +5,9 @@ const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-25
 const channels=['telegram','email','push'];
 export function validateRule(input){
   const name=String(input?.name||'').trim().slice(0,100),trigger=input?.trigger,action=input?.action;
-  if(!name||!['alert','parcel_ready','oci_available','keyword'].includes(trigger)||!['task',...channels].includes(action))throw Error('Nieprawidłowa reguła.');
+  if(!name||!['alert','parcel_ready','oci_available','keyword','local_tag'].includes(trigger)||!['task',...channels].includes(action))throw Error('Nieprawidłowa reguła.');
   const keyword=String(input.keyword||'').trim().slice(0,100);
-  if(trigger==='keyword'&&keyword.length<3)throw Error('Podaj słowo kluczowe (min. 3 znaki).');
+  if(['keyword','local_tag'].includes(trigger)&&keyword.length<3)throw Error('Podaj słowo kluczowe lub tag (min. 3 znaki).');
   return {name,trigger,action,keyword,enabled:input.enabled===true};
 }
 export function ruleMatches(rule,records,statuses,now=Date.now()){
@@ -15,6 +15,7 @@ export function ruleMatches(rule,records,statuses,now=Date.now()){
   if(rule.trigger==='alert')return alerts(records,statuses,now).map(a=>({key:a.id.replace(/:\d{4}-\d{2}-\d{2}T[^:]+:[^:]+:[^:]+Z$/,''),title:a.title}));
   if(rule.trigger==='parcel_ready')return records.filter(r=>r.source==='parcels'&&r.parcelStatus==='ready_to_pickup').map(r=>({key:r.id+':ready',title:r.title}));
   if(rule.trigger==='oci_available')return records.filter(r=>r.source==='oci'&&r.available).map(r=>({key:r.id+':available',title:r.title}));
+  if(rule.trigger==='local_tag')return records.filter(r=>r.source==='manual'&&!r.done&&!r.id.startsWith('manual:auto:')&&r.tags?.includes(rule.keyword.toLocaleLowerCase('pl'))).map(r=>({key:r.id,title:r.title}));
   return records.filter(r=>r.source!=='manual'&&r.title?.toLocaleLowerCase('pl').includes(rule.keyword.toLocaleLowerCase('pl'))).map(r=>({key:r.id,title:r.title}));
 }
 export class AutomationEngine{
@@ -86,7 +87,7 @@ export class AutomationEngine{
     // At most one attempted upload per target per UTC day. No duplicate retries on unknown result.
     await this.storage.put(key,{day,status:'attempted'});
     try{
-      const data={version:'0.3.0',createdAt:new Date().toISOString(),records:await this.store.manual(),sources:[...(await this.storage.list({prefix:'source:'})).values()].flat(),archive:[...(await this.storage.list({prefix:'archive:'})).values()].flat(),rules:await this.storage.get('rules')||[],parcels:await this.storage.get('parcels')||[],reports:await this.storage.get('reports')||[],analyses:[...(await this.storage.list({prefix:'analysis:'})).values()]};
+      const data={version:'0.4.0',createdAt:new Date().toISOString(),records:await this.store.manual(),forms:await this.store.workspace.forms(),settings:await this.store.workspace.settings(),timeline:[...(await this.storage.list({prefix:'workspace:event:'})).values()],sources:[...(await this.storage.list({prefix:'source:'})).values()].flat(),archive:[...(await this.storage.list({prefix:'archive:'})).values()].flat(),rules:await this.storage.get('rules')||[],parcels:await this.storage.get('parcels')||[],reports:await this.storage.get('reports')||[],analyses:[...(await this.storage.list({prefix:'analysis:'})).values()]};
       const encrypted=await encryptedBackup(data,this.env.BACKUP_KEY),name='lifecontrol-'+day+'.encrypted.json';
       await this.meter('backupAttempts');const result=await sendBackup(target,this.env,encrypted,name,fetcher);
       await this.storage.put(key,{day,status:'uploaded'});await this.log('backup','uploaded',target);return {status:'uploaded',id:result.id};

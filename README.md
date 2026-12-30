@@ -4,7 +4,18 @@ Prywatne centrum zarządzania codziennością, które stawiasz samodzielnie na C
 
 [Strona projektu](https://lukaszst-cz.github.io/lifecontrol-plus-plus/) · [Instalacja](#instalacja) · [MIT](LICENSE)
 
-LifeControl++ 0.3.0 zawiera 20 modułów, 12 źródeł odczytu, prywatny panel, harmonogram, historię, alerty, raporty i konfigurowalne automatyzacje. Publiczny jest kod, nie dane osobiste.
+LifeControl++ 0.4.0 zawiera 32 moduły, 12 opcjonalnych źródeł odczytu, prywatny panel, harmonogram, kalendarz, oś czasu, alerty, raporty i konfigurowalne automatyzacje. Publiczny jest kod, nie dane osobiste.
+
+## Nowości w 0.4.0
+
+- Dwanaście dodatkowych modułów lokalnych: Life Advisor, Subscription Guardian, Deadline Guardian, Family Manager, Decision Assistant, Life Journal, Goal Manager, Smart Archive, Project Guardian, Weekly Planner, Warranty Guardian i Habit Tracker.
+- Kalendarz dzień/tydzień/miesiąc, globalne wyszukiwanie, oś czasu, tagi i powiązania.
+- Własne moduły i formularze z polami tekstowymi, liczbowymi, datą, polem wyboru i checkboxem.
+- Personalizowany pulpit: kolejność widżetów, przypinane moduły, jasny/ciemny/systemowy motyw.
+- PWA, instalacja na ekranie głównym i publiczna powłoka bez przechowywania prywatnego cache.
+- Rozszerzone raporty i lokalne reguły automatyzacji dla tagów.
+
+**[Instrukcja nowych funkcji i modułów](LOCAL_WORKSPACE.md).** Wszystkie wymienione powyżej możliwości lokalne działają bez tokenów usług zewnętrznych; instancja nadal wymaga własnego wdrożenia i klucza dostępu.
 
 ## Nowości w 0.3.0
 
@@ -124,4 +135,4 @@ Na dalszym etapie: dodatkowi przewoźnicy, natywne przeglądarkowe Web Push, aut
 
 ## English
 
-LifeControl++ is a self-hosted personal dashboard for Cloudflare Workers. Version 0.3 adds owner-only notifications, rule-based local tasks, InPost tracking, OCI capacity reports, encrypted backups, opt-in content summaries, app service bindings and usage metrics. It has twenty categorized views and twelve read sources. External effects require separate configuration; no unsolicited messages or OCI provisioning. See [CONFIGURATION.md](CONFIGURATION.md) before deployment. MIT license.
+LifeControl++ is a self-hosted dashboard for Cloudflare Workers. Version 0.4 includes 32 modules, local task organization, habits, subscriptions, decision scoring, projects, calendar, timeline, custom forms, tags, relationships, PWA and configurable dashboard widgets. External connections remain optional. See [LOCAL_WORKSPACE.md](LOCAL_WORKSPACE.md) and [CONFIGURATION.md](CONFIGURATION.md). MIT license.

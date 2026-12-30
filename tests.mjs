@@ -11,7 +11,7 @@ const ctx={storage:storage()};
 const store=new LifeStore(ctx,env);
 env.STORE={idFromName:n=>n,get:()=>({fetch:r=>store.fetch(r)})};
 function call(path,body,auth=true){return worker.fetch(new Request('https://life.example'+path,{method:body===undefined?'GET':'POST',headers:auth?{Authorization:'Bearer '+token}:{},body:body===undefined?undefined:JSON.stringify(body)}),env);}
-test('20 różnych modułów',()=>{assert.equal(modules.length,20);assert.equal(new Set(modules.map(x=>x.id)).size,20)});
+test('32 różnych modułów',()=>{assert.equal(modules.length,32);assert.equal(new Set(modules.map(x=>x.id)).size,32)});
 test('brak dostępu bez klucza',async()=>{assert.equal((await call('/api/dashboard',undefined,false)).status,401);assert.equal(await authorized(new Request('https://x'),{}),false);});
 test('pulpit i zapis, zamknięcie oraz przywrócenie zadania',async()=>{
   assert.equal((await call('/api/dashboard')).status,200);
